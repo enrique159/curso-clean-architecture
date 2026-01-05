@@ -1,9 +1,13 @@
 import { Server } from '@/presentation/server'
 import { AppRoutes } from '@/presentation/routes'
-import { serverEnv } from '@/config'
+import { serverEnv, databaseEnv } from '@/config'
+import { MongoDatabase } from './data'
 
 async function main() {
-  // TODO: await base de datos
+  await MongoDatabase.connect({
+    mongoUrl: databaseEnv.mongoUrl,
+    dbName: databaseEnv.mongoName,
+  })
 
   // TODO: inicializar dependencias
 
