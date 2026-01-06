@@ -1,8 +1,17 @@
-import { AuthRepository, SignUpDto } from '@/domain'
+import { AuthRepository, CustomError, SignUpDto } from '@/domain'
+import JwtAdapter from '@/shared/utils/jwt'
 import { Request, Response } from 'express'
 
 export class AuthController {
   constructor(private readonly authRepository: AuthRepository) {}
+
+  private handleError = (error: unknown, res: Response) => {
+    if (error instanceof CustomError) {
+      return res.status(error.statusCode).json({ error: error.message })
+    }
+    console.error(error)
+    return res.status(500).json({ error: 'Internal server error' })
+  }
 
   createUser = (req: Request, res: Response) => {
     const [error, signUpDto] = SignUpDto.create(req.body)
@@ -10,11 +19,25 @@ export class AuthController {
 
     this.authRepository
       .createUser(signUpDto!)
-      .then((user) => res.json(user))
-      .catch((error) => res.status(400).json(error))
+      .then(async (user) => {
+        const token = await JwtAdapter.generateToken({
+          id: user.id,
+          email: user.email,
+          role: user.roles,
+        })
+        res.json({
+          user,
+          token,
+        })
+      })
+      .catch((error) => this.handleError(error, res))
   }
 
   signIn = (req: Request, res: Response) => {
     res.json({ message: 'User signed in' })
+  }
+
+  getUsers = (req: Request, res: Response) => {
+    res.json({ message: 'Users retrieved' })
   }
 }
