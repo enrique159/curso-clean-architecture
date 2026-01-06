@@ -1,5 +1,11 @@
 import { UserModel } from '@/data'
-import { AuthDataSource, CustomError, SignUpDto, UserEntity } from '@/domain'
+import {
+  AuthDataSource,
+  CustomError,
+  SignInDto,
+  SignUpDto,
+  UserEntity,
+} from '@/domain'
 import { BcryptAdapter } from '@/shared/utils'
 import { UserMapper } from '@/infrastructure'
 
@@ -28,6 +34,23 @@ export class AuthDataSourceImpl implements AuthDataSource {
         password: hashedPassword,
       })
       await user.save()
+
+      return UserMapper.userEntityFromObject(user)
+    } catch (error) {
+      throw error
+    }
+  }
+
+  async signIn(signInDto: SignInDto): Promise<UserEntity> {
+    const { email, password } = signInDto
+    try {
+      // Verificar si el usuario existe
+      const user = await UserModel.findOne({ email })
+      if (!user) throw CustomError.badRequest('User not found')
+
+      // Verificar la contraseña
+      const isPasswordValid = this.comparePassword(password, user.password)
+      if (!isPasswordValid) throw CustomError.badRequest('Invalid password')
 
       return UserMapper.userEntityFromObject(user)
     } catch (error) {

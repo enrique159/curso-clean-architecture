@@ -1,4 +1,4 @@
-import { AuthRepository, CustomError, SignUpDto } from '@/domain'
+import { AuthRepository, CustomError, SignInDto, SignUpDto } from '@/domain'
 import JwtAdapter from '@/shared/utils/jwt'
 import { Request, Response } from 'express'
 
@@ -34,10 +34,22 @@ export class AuthController {
   }
 
   signIn = (req: Request, res: Response) => {
-    res.json({ message: 'User signed in' })
-  }
+    const [error, signInDto] = SignInDto.create(req.body)
+    if (error) return res.status(400).json({ error })
 
-  getUsers = (req: Request, res: Response) => {
-    res.json({ message: 'Users retrieved' })
+    this.authRepository
+      .signIn(signInDto!)
+      .then(async (user) => {
+        const token = await JwtAdapter.generateToken({
+          id: user.id,
+          email: user.email,
+          role: user.roles,
+        })
+        res.json({
+          user,
+          token,
+        })
+      })
+      .catch((error) => this.handleError(error, res))
   }
 }

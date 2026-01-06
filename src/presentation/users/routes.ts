@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { UsersController } from './controllers'
 import { UsersDataSourceImpl, UsersRepositoryImpl } from '@/infrastructure'
+import { AuthMiddleware } from '../middlewares/auth.middleware'
 
 export class UsersRoutes {
   static get routes(): Router {
@@ -10,7 +11,7 @@ export class UsersRoutes {
     const controller = new UsersController(usersRepository)
 
     // Definicion de rutas
-    router.get('/', controller.getUsers)
+    router.get('/', AuthMiddleware.validateJWT, controller.getUsers)
 
     return router
   }
