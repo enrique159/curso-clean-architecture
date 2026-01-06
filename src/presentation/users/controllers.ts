@@ -7,7 +7,7 @@ export class UsersController {
   getUsers = (_req: AuthRequest, res: Response) => {
     this.usersRepository
       .getUsers()
-      .then((users) => res.json(users))
+      .then((users) => res.json({ users, meta: { count: users.length } }))
       .catch((error) => res.status(500).json({ error }))
   }
 }

@@ -37,7 +37,7 @@ export class AuthDataSourceImpl implements AuthDataSource {
 
       return UserMapper.userEntityFromObject(user)
     } catch (error) {
-      throw error
+      throw CustomError.internalServer('Error creating user')
     }
   }
 
@@ -54,7 +54,7 @@ export class AuthDataSourceImpl implements AuthDataSource {
 
       return UserMapper.userEntityFromObject(user)
     } catch (error) {
-      throw error
+      throw CustomError.internalServer('Error signing in')
     }
   }
 }
