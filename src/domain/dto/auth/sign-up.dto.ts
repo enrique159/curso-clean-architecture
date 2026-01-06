@@ -8,6 +8,7 @@ export class SignUpDto {
   ) {}
 
   static create(object: { [key: string]: any }): [any, SignUpDto?] {
+    if (!object) return ['Body is required']
     const { name, email, password } = object
     if (!name) return ['Name is required']
     if (!email) return ['Email is required']

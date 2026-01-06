@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken'
+import { serverEnv } from '@/config'
 
 export default class JwtAdapter {
   static async generateToken(
@@ -8,7 +9,7 @@ export default class JwtAdapter {
     return new Promise((resolve) => {
       jwt.sign(
         payload,
-        'secret',
+        serverEnv.jwtSecret,
         { expiresIn: duration as any },
         (err, token) => {
           resolve(err ? null : token!)
@@ -19,7 +20,7 @@ export default class JwtAdapter {
 
   static async validateToken<T>(token: string): Promise<T | null> {
     return new Promise((resolve) => {
-      jwt.verify(token, 'secret', (err, decoded) => {
+      jwt.verify(token, serverEnv.jwtSecret, (err, decoded) => {
         resolve(err ? null : (decoded as T))
       })
     })

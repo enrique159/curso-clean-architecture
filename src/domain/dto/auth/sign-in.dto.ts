@@ -4,6 +4,7 @@ export class SignInDto {
   private constructor(public email: string, public password: string) {}
 
   static create(object: { [key: string]: any }): [any, SignInDto?] {
+    if (!object) return ['Body is required']
     const { email, password } = object
     if (!email) return ['Email is required']
     if (!password) return ['Password is required']

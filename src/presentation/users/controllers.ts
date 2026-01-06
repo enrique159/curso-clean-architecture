@@ -1,9 +1,10 @@
 import { UsersRepository } from '@/domain'
-import { Request, Response } from 'express'
+import { AuthRequest } from '../middlewares/auth.middleware'
+import { Response } from 'express'
 
 export class UsersController {
   constructor(private readonly usersRepository: UsersRepository) {}
-  getUsers = (_req: Request, res: Response) => {
+  getUsers = (_req: AuthRequest, res: Response) => {
     this.usersRepository
       .getUsers()
       .then((users) => res.json(users))

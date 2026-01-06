@@ -1,4 +1,12 @@
-import { AuthRepository, CustomError, SignInDto, SignUpDto } from '@/domain'
+import {
+  AuthRepository,
+  CustomError,
+  SignInDto,
+  SignUpDto,
+  CreateUser,
+  SignIn,
+} from '@/domain'
+import { UserToken } from '../middlewares/auth.middleware'
 import JwtAdapter from '@/shared/utils/jwt'
 import { Request, Response } from 'express'
 
@@ -17,19 +25,9 @@ export class AuthController {
     const [error, signUpDto] = SignUpDto.create(req.body)
     if (error) return res.status(400).json({ error })
 
-    this.authRepository
-      .createUser(signUpDto!)
-      .then(async (user) => {
-        const token = await JwtAdapter.generateToken({
-          id: user.id,
-          email: user.email,
-          role: user.roles,
-        })
-        res.json({
-          user,
-          token,
-        })
-      })
+    new CreateUser(this.authRepository, JwtAdapter.generateToken)
+      .execute(signUpDto!)
+      .then((result) => res.json(result))
       .catch((error) => this.handleError(error, res))
   }
 
@@ -37,19 +35,9 @@ export class AuthController {
     const [error, signInDto] = SignInDto.create(req.body)
     if (error) return res.status(400).json({ error })
 
-    this.authRepository
-      .signIn(signInDto!)
-      .then(async (user) => {
-        const token = await JwtAdapter.generateToken({
-          id: user.id,
-          email: user.email,
-          role: user.roles,
-        })
-        res.json({
-          user,
-          token,
-        })
-      })
+    new SignIn(this.authRepository, JwtAdapter.generateToken)
+      .execute(signInDto!)
+      .then((result) => res.json(result))
       .catch((error) => this.handleError(error, res))
   }
 }
